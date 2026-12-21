@@ -148,3 +148,9 @@ dialog form button { width: 100%; min-height: 48px; border-radius: 10px; backgro
 }
 .icon.plain { min-width: 0; height: auto; padding: 0; background: none; box-shadow: none; color: var(--ink); font-size: 1rem; line-height: 1.15; white-space: normal; text-align: center; }
 .station .icon.plain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.icon.logo { height: 34px; padding: 4px 7px; background: #fff; box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / .1), transparent); }
+.icon.logo img { display: block; max-width: 92px; height: 26px; object-fit: contain; -webkit-user-select: none; user-select: none; }
+.edit .icon.logo, .add .icon.logo { width: 92px; }
+.edit .icon.logo img, .add .icon.logo img { max-width: 78px; }
+footer p + p { margin-top: 8px; }
+footer a { color: inherit; }

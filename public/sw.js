@@ -1,6 +1,6 @@
 // Netz zuerst, sonst der letzte gespeicherte Stand: So bleibt die App offline nutzbar.
-const CACHE = "tv-jetzt-2";
-const SHELL = ["./", "style.css?v=2", "app.js?v=2", "manifest.webmanifest", "icon-180.png", "data/channels.json"];
+const CACHE = "tv-jetzt-3";
+const SHELL = ["./", "style.css?v=3", "app.js?v=3", "manifest.webmanifest", "icon-180.png", "data/channels.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,6 +14,10 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || url.origin !== location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    if (url.pathname.includes("/logos/")) { // ändern sich praktisch nie
+      const saved = await cache.match(event.request);
+      if (saved) return saved;
+    }
     try {
       const response = await fetch(event.request, { signal: AbortSignal.timeout(8000) });
       if (response.ok) event.waitUntil(cache.put(event.request, response.clone()));

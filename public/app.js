@@ -1,4 +1,4 @@
-// Hauptsender in Standardreihenfolge: Name -> [Kürzel im Icon, Farbe, Schriftfarbe]. Eigene Icons, keine Originallogos.
+// Hauptsender in Standardreihenfolge: Name -> [Kürzel im Icon, Farbe, Schriftfarbe]. Diese Icons ersetzen fehlende Logos.
 const ICONS = {
   "Das Erste": ["1", "#0a3a7e"], "ZDF": ["ZDF", "#c04c00"], "RTL": ["RTL", "#d1002a"], "SAT.1": ["SAT.1", "#1f5fbf"],
   "ProSieben": ["7", "#d1001c"], "VOX": ["VOX", "#a30f35"], "kabel eins": ["K1", "#b8400a"], "RTLZWEI": ["RTL2", "#1c5fa8"],
@@ -106,9 +106,19 @@ function saveSelection(ids) {
 
 const programmesOf = (channel) => programmes.get(channel.id) ?? [];
 
-/** Icon eines Senders. Unbekanntere Sender behalten ihren Namen, damit man sie erkennt. */
+const LOGO_TYPES = { "SAT.1": "png", "VOXup": "jpg" }; // alle anderen sind SVG
+const logoFile = (name) => `logos/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${LOGO_TYPES[name] ?? "svg"}`;
+const brokenLogos = new Set();
+
+/** Logo eines Senders, ersatzweise ein eigenes Icon. Sender ohne beides behalten ihren Namen. */
 function icon(channel) {
   const [label, color, ink] = ICONS[channel.name] ?? [channel.name];
+  if (color && !brokenLogos.has(channel.name)) {
+    const image = el("img", { src: logoFile(channel.name), alt: channel.name, title: channel.name, draggable: false });
+    const node = el("span", { className: "icon logo" }, image);
+    image.onerror = () => { brokenLogos.add(channel.name); node.replaceWith(icon(channel)); };
+    return node;
+  }
   const node = el("span", { className: color ? "icon" : "icon plain", textContent: label, title: channel.name });
   node.setAttribute("role", "img");
   node.setAttribute("aria-label", channel.name);
@@ -143,7 +153,8 @@ function genre([start, stop, , , category, , , actors]) {
   return actors && stop - start >= 75 ? "film" : "news";
 }
 
-function dayCard(channel, p) {
+/** `continuedAt`: Die Sendung lief schon vor dieser Trennleiste und wird darunter weitergeführt. */
+function dayCard(channel, p, continuedAt) {
   // Kurze Sendungen bekommen nur eine Zeile und mittlere je Angabe eine, sonst strecken sie alle anderen Spalten.
   const short = p[1] - p[0] <= 20;
   const at = el("span", { className: "at", textContent: time(p[0]) });
@@ -152,10 +163,12 @@ function dayCard(channel, p) {
   const card = el("button", { type: "button", className: `card ${genre(p)}${short ? " short" : p[1] - p[0] <= 50 ? " medium" : ""}`, onclick: () => showDetails(channel, p) },
     at,
     el("span", {}, el("div", { className: "name", textContent: p[2] }),
-      p[3] && !short ? el("div", { className: "sub", textContent: p[3] }) : null,
-      meta && !short ? el("div", { className: "meta", textContent: meta }) : null));
+      continuedAt ? el("div", { className: "meta", textContent: `läuft weiter bis ${time(p[1])}` }) : null,
+      p[3] && !short && !continuedAt ? el("div", { className: "sub", textContent: p[3] }) : null,
+      meta && !short && !continuedAt ? el("div", { className: "meta", textContent: meta }) : null));
   card.style.flexGrow = p[1] - p[0];
-  cards.push({ card, at, p });
+  if (continuedAt) for (const part of cards) if (part.p === p) part.to = Math.min(part.to, continuedAt);
+  cards.push({ card, at, p, from: continuedAt ?? p[0], to: p[1] }); // from/to: welchen Zeitraum diese Karte abdeckt
   return card;
 }
 
@@ -222,11 +235,12 @@ function renderDay() {
     }
     const cells = [];
     for (let i = 0; i < blocks.length; i++) {
-      if (!blocks[i].length) continue;
+      const running = !blocks[i].length && BLOCKS[i][1] && programmesOf(channel).findLast((p) => runs(p, edges[i]));
+      if (!blocks[i].length && !running) continue;
       // Leere Folgeblöcke mitnutzen, aber nie über eine Zwischenüberschrift hinweg.
       let span = 1;
       while (i + span < blocks.length && !blocks[i + span].length && !BLOCKS[i + span][1]) span++;
-      const cell = el("div", { className: "cell" }, ...blocks[i].map((p) => dayCard(channel, p)));
+      const cell = el("div", { className: "cell" }, ...(running ? [dayCard(channel, running, edges[i])] : blocks[i].map((p) => dayCard(channel, p))));
       cell.style.gridArea = `${rows[i]} / ${column + 1} / span ${span}`;
       cells.push(cell);
     }
@@ -250,7 +264,7 @@ function jump(target, behavior = "smooth") {
   const at = target === "now" ? now : broadcastTime(now, dayOffset, ...target.split(":").map(Number));
   const grid = $("grid");
   const box = grid.getBoundingClientRect();
-  const tops = cards.filter(({ p }) => runs(p, at)).map(({ card }) => card.getBoundingClientRect())
+  const tops = cards.filter(({ from, to }) => from <= at && at < to).map(({ card }) => card.getBoundingClientRect())
     .filter((r) => r.left >= box.left - 40 && r.left < box.right - 40).map((r) => r.top);
   if (!tops.length) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) behavior = "instant";
@@ -505,6 +519,8 @@ load();
 // Beim ersten Öffnen lädt die App schneller, als der Offline-Speicher bereit ist: dann einmal nachholen.
 navigator.serviceWorker?.addEventListener("controllerchange", () => {
   loadedFor.clear();
-  if (guide) loadProgrammes().then(render);
+  if (!guide) return;
+  loadProgrammes().then(render);
+  for (const c of myChannels()) if (ICONS[c.name]) fetch(logoFile(c.name)).catch(() => { /* dann beim nächsten Mal */ });
 }, { once: true });
 navigator.serviceWorker?.register("sw.js").catch(() => { /* geht auch ohne Offline-Speicher */ });
