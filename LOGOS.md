@@ -45,3 +45,5 @@ Das SAT.1-Logo stammt von ProSiebenSat.1 Media SE und steht unter
 | SPORT1 | `sport1.svg` | [Sport1 Logo 2024.svg](https://commons.wikimedia.org/wiki/File:Sport1_Logo_2024.svg) | gemeinfrei |
 | KIKA | `kika.svg` | [Kika 2012.svg](https://commons.wikimedia.org/wiki/File:Kika_2012.svg) | gemeinfrei |
 | SUPER RTL | `super-rtl.svg` | [RTL Super Logo 2023.svg](https://commons.wikimedia.org/wiki/File:RTL_Super_Logo_2023.svg) | gemeinfrei |
+| Disney Channel | `disney-channel.svg` | [Disney TV Logo 2026.svg](https://commons.wikimedia.org/wiki/File:Disney_TV_Logo_2026.svg) | gemeinfrei |
+| Comedy Central | `comedy-central.svg` | [Comedy Central 2018.svg](https://commons.wikimedia.org/wiki/File:Comedy_Central_2018.svg) | gemeinfrei |
