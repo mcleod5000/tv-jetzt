@@ -47,3 +47,6 @@ Das SAT.1-Logo stammt von ProSiebenSat.1 Media SE und steht unter
 | SUPER RTL | `super-rtl.svg` | [RTL Super Logo 2023.svg](https://commons.wikimedia.org/wiki/File:RTL_Super_Logo_2023.svg) | gemeinfrei |
 | Disney Channel | `disney-channel.svg` | [Disney TV Logo 2026.svg](https://commons.wikimedia.org/wiki/File:Disney_TV_Logo_2026.svg) | gemeinfrei |
 | Comedy Central | `comedy-central.svg` | [Comedy Central 2018.svg](https://commons.wikimedia.org/wiki/File:Comedy_Central_2018.svg) | gemeinfrei |
+| ARD alpha | `ard-alpha.svg` | [ARD alpha.svg](https://commons.wikimedia.org/wiki/File:ARD_alpha.svg) | gemeinfrei |
+| DELUXE MUSIC | `deluxe-music.svg` | [Deluxe Music Logo 2019.svg](https://commons.wikimedia.org/wiki/File:Deluxe_Music_Logo_2019.svg) | gemeinfrei |
+| Eurosport 1 | `eurosport-1.svg` | [Eurosport 1 Logo 2015.svg](https://commons.wikimedia.org/wiki/File:Eurosport_1_Logo_2015.svg) | gemeinfrei |

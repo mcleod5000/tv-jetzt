@@ -108,12 +108,14 @@ const programmesOf = (channel) => programmes.get(channel.id) ?? [];
 
 const LOGO_TYPES = { "SAT.1": "png", "VOXup": "jpg" }; // alle anderen sind SVG
 const logoFile = (name) => `logos/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${LOGO_TYPES[name] ?? "svg"}`;
+const EXTRA_LOGOS = ["ARD alpha", "DELUXE MUSIC", "Eurosport 1"]; // weitere Sender mit Logo, aber ohne eigenes Ersatz-Icon
 const brokenLogos = new Set();
+const hasLogo = (name) => (name in ICONS || EXTRA_LOGOS.includes(name)) && !brokenLogos.has(name);
 
 /** Logo eines Senders, ersatzweise ein eigenes Icon. Sender ohne beides behalten ihren Namen. */
 function icon(channel) {
   const [label, color, ink] = ICONS[channel.name] ?? [channel.name];
-  if (color && !brokenLogos.has(channel.name)) {
+  if (hasLogo(channel.name)) {
     const image = el("img", { src: logoFile(channel.name), alt: channel.name, title: channel.name, draggable: false });
     const node = el("span", { className: "icon logo" }, image);
     image.onerror = () => { brokenLogos.add(channel.name); node.replaceWith(icon(channel)); };
@@ -337,7 +339,7 @@ function renderEditor() {
     };
     const row = el("li", { className: "edit" },
       button("remove", "−", "entfernen", () => editSelection(ids.filter((id) => id !== c.id))),
-      el("span", { className: "who" }, ICONS[c.name] ? icon(c) : null, c.name),
+      el("span", { className: "who" }, hasLogo(c.name) || ICONS[c.name] ? icon(c) : null, c.name),
       button("top", "⤒", "ganz nach oben", () => editSelection([c.id, ...ids.filter((id) => id !== c.id)])),
       grip);
     row.dataset.id = c.id;
@@ -354,7 +356,7 @@ function renderOthers() {
     .sort((a, b) => (rank.get(a.name) ?? 999) - (rank.get(b.name) ?? 999) || a.name.localeCompare(b.name, "de"));
   $("others").replaceChildren(...others.map((c) => {
     const add = el("button", { type: "button", className: "add", onclick: () => editSelection([...ids, c.id]) },
-      el("span", { className: "plus", textContent: "+" }), el("span", { className: "who" }, ICONS[c.name] ? icon(c) : null, c.name));
+      el("span", { className: "plus", textContent: "+" }), el("span", { className: "who" }, hasLogo(c.name) || ICONS[c.name] ? icon(c) : null, c.name));
     add.setAttribute("aria-label", `${c.name} hinzufügen`);
     return el("li", {}, add);
   }));
@@ -521,6 +523,6 @@ navigator.serviceWorker?.addEventListener("controllerchange", () => {
   loadedFor.clear();
   if (!guide) return;
   loadProgrammes().then(render);
-  for (const c of myChannels()) if (ICONS[c.name]) fetch(logoFile(c.name)).catch(() => { /* dann beim nächsten Mal */ });
+  for (const c of myChannels()) if (hasLogo(c.name)) fetch(logoFile(c.name)).catch(() => { /* dann beim nächsten Mal */ });
 }, { once: true });
 navigator.serviceWorker?.register("sw.js").catch(() => { /* geht auch ohne Offline-Speicher */ });
