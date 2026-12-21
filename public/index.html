@@ -11,12 +11,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" href="icon-180.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main id="day" hidden>
     <header class="bar">
-      <a href="#liste">Senderliste</a>
+      <a href="#liste">Sender</a>
       <div class="jump">
         <button type="button" data-jump="now">Jetzt</button>
         <button type="button" data-jump="20:15">20:15</button>
@@ -30,14 +30,14 @@
     <header>
       <div class="bar">
         <a href="#">‹ Tagesblick</a>
-        <h1>Senderliste</h1>
+        <h1>Meine Sender</h1>
+        <a class="right" href="#sender">Bearbeiten</a>
       </div>
       <div class="slots" role="group" aria-label="Zeitpunkt">
         <button type="button" data-slot="now" aria-pressed="true">Jetzt</button>
         <button type="button" data-slot="20:15" aria-pressed="false">20:15</button>
         <button type="button" data-slot="22:15" aria-pressed="false">22:15</button>
       </div>
-      <input id="search" type="search" placeholder="Sender suchen" aria-label="Sender suchen" autocomplete="off">
     </header>
     <div id="list"></div>
     <footer id="updated"></footer>
@@ -47,9 +47,26 @@
     <header class="bar">
       <a id="back" href="#">‹ Zurück</a>
       <h1 id="channel-name"></h1>
-      <button type="button" id="channel-star" class="star"></button>
+      <a class="right" href="#sender">Bearbeiten</a>
     </header>
     <div id="schedule"></div>
+  </main>
+
+  <main id="editor" hidden>
+    <header class="bar">
+      <a id="editor-back" href="#">‹ Fertig</a>
+      <h1>Sender wählen</h1>
+    </header>
+    <div class="editor-head">
+      <h2 class="group" id="chosen-title"></h2>
+      <button type="button" id="clear">Alle entfernen</button>
+      <button type="button" id="reset">Standard</button>
+    </div>
+    <p class="muted hint" id="chosen-hint"></p>
+    <ul id="chosen" aria-labelledby="chosen-title"></ul>
+    <h2 class="group" id="others-title">Sender hinzufügen</h2>
+    <input id="search" type="search" placeholder="Sender suchen" aria-label="Sender suchen" autocomplete="off">
+    <ul id="others" aria-labelledby="others-title"></ul>
   </main>
 
   <p id="notice" role="status" hidden></p>
@@ -61,6 +78,6 @@
     <p id="details-text"></p>
     <form method="dialog"><button>Schließen</button></form>
   </dialog>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>

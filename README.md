@@ -3,7 +3,7 @@
 Web-App mit dem aktuellen deutschen TV-Programm, gedacht für den Home-Bildschirm des iPhones.
 
 - `public/`: die Web-App
-- `build-guide.mjs`: holt die Programmdaten von [EPGShare01](https://epgshare01.online/) nach `public/data`
+- `build-guide.mjs`: holt die Programmdaten von [EPGShare01](https://epgshare01.online/) nach `public/data`, eine Datei je Sender
 - `.github/workflows/veroeffentlichen.yml`: aktualisiert die Daten zweimal täglich und veröffentlicht auf GitHub Pages
 
 ## Lokal starten

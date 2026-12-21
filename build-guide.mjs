@@ -66,15 +66,18 @@ if (filled.length < 50) throw new Error(`Nur ${filled.length} Sender in den Date
 if (new Set(filled.map((c) => c.file)).size !== filled.length) throw new Error("Doppelte Dateinamen");
 
 await rm(TMP, { recursive: true, force: true });
-await mkdir(WITH_DETAILS ? new URL("details/", TMP) : TMP, { recursive: true });
+await mkdir(new URL("sender/", TMP), { recursive: true });
+if (WITH_DETAILS) await mkdir(new URL("details/", TMP));
 for (const c of filled) {
   c.programmes.sort((a, b) => a[0] - b[0]);
+  // Eine Datei je Sender: Die App lädt nur die ausgewählten.
+  await writeFile(new URL(`sender/${c.file}.json`, TMP), JSON.stringify(c.programmes));
   if (WITH_DETAILS) await writeFile(new URL(`details/${c.file}.json`, TMP), JSON.stringify(c.details));
 }
-await writeFile(new URL("guide.json", TMP), JSON.stringify({
+await writeFile(new URL("channels.json", TMP), JSON.stringify({
   updated: Date.now(),
   details: WITH_DETAILS,
-  channels: filled.map(({ id, file, name, programmes }) => ({ id, file, name, programmes })),
+  channels: filled.map(({ id, file, name }) => ({ id, file, name })),
 }));
 await rm(OUT, { recursive: true, force: true });
 await rename(TMP, OUT);
