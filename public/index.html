@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TV Jetzt</title>
+  <meta name="apple-mobile-web-app-title" content="TV Jetzt">
+  <meta name="theme-color" content="#0b4aa2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="day" hidden>
+    <header class="bar">
+      <a href="#liste">Senderliste</a>
+      <div class="jump">
+        <button type="button" data-jump="now">Jetzt</button>
+        <button type="button" data-jump="20:15">20:15</button>
+      </div>
+      <select id="day-select" aria-label="Tag"></select>
+    </header>
+    <div id="grid" tabindex="0" role="region" aria-label="Tagesblick"></div>
+  </main>
+
+  <main id="overview" hidden>
+    <header>
+      <div class="bar">
+        <a href="#">‹ Tagesblick</a>
+        <h1>Senderliste</h1>
+      </div>
+      <div class="slots" role="group" aria-label="Zeitpunkt">
+        <button type="button" data-slot="now" aria-pressed="true">Jetzt</button>
+        <button type="button" data-slot="20:15" aria-pressed="false">20:15</button>
+        <button type="button" data-slot="22:15" aria-pressed="false">22:15</button>
+      </div>
+      <input id="search" type="search" placeholder="Sender suchen" aria-label="Sender suchen" autocomplete="off">
+    </header>
+    <div id="list"></div>
+    <footer id="updated"></footer>
+  </main>
+
+  <main id="channel" hidden>
+    <header class="bar">
+      <a id="back" href="#">‹ Zurück</a>
+      <h1 id="channel-name"></h1>
+      <button type="button" id="channel-star" class="star"></button>
+    </header>
+    <div id="schedule"></div>
+  </main>
+
+  <p id="notice" role="status" hidden></p>
+
+  <dialog id="details" aria-labelledby="details-title">
+    <h2 id="details-title"></h2>
+    <p id="details-subtitle"></p>
+    <p id="details-facts" class="muted"></p>
+    <p id="details-text"></p>
+    <form method="dialog"><button>Schließen</button></form>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
